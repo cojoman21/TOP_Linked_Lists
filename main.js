@@ -10,3 +10,19 @@ list.append("snake");
 list.append("turtle");
 
 console.log(list.toString());
+
+console.log(`append("duck")`);
+list.append("duck");
+console.log(list.toString());
+
+console.log(`insertAt(2, "horse", "rat")`);
+list.insertAt(2, "horse", "rat");
+console.log(list.toString());
+
+console.log(`pop()`);
+list.pop();
+console.log(list.toString());
+
+console.log(`shift()`);
+list.shift();
+console.log(list.toString());
