@@ -165,9 +165,14 @@ export class LinkedList {
     let current = this._head;
     let counter = 0;
 
+    // Evaluates to callback or value
     const isCallback = typeof target === "function" ? true : false;
 
     while (current) {
+      // Simplify the loop (dynamically picks the right
+      // flow evaluated above)
+      // isMatch is either a callback (that returns true of false)
+      // or a simple equality check
       const isMatch = isCallback
         ? target(current.value, counter)
         : current.value === target;
@@ -181,11 +186,13 @@ export class LinkedList {
     return -1;
   }
 
+  // Reworked this to print objects as well
   toString() {
     if (this._size <= 0) return "";
     let current = this._head;
     let result = "";
     while (current) {
+      // Added support for {key: value} printing
       if (typeof current.value === "object" && current.value !== null) {
         result += "( ";
         result += Object.entries(current.value)
