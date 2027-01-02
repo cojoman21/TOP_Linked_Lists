@@ -152,30 +152,26 @@ export class LinkedList {
     return value;
   }
 
+  // Refactored to use the new findIndex()
   contains(value) {
-    if (this._size <= 0) return false;
-    if (this._size === 1) return this._head.value === value;
-
-    let current = this._head;
-    while (current) {
-      if (current.value === value) {
-        return true;
-      } else {
-        current = current.nextNode;
-      }
-    }
-    return false;
+    return this.findIndex(value) === -1 ? false : true;
   }
 
-  // The logic is almost the same as contains()
-  findIndex(value) {
+  // Refactored this so it can also receive
+  // a callback (used for HashMap)
+  findIndex(target) {
     if (this._size <= 0) return -1;
 
     let current = this._head;
     let counter = 0;
+
+    const isCallback = typeof target === "function" ? true : false;
+
     while (current) {
-      if (current.value === value) {
-        // Return first time we hit the value
+      const isMatch = isCallback
+        ? target(current.value, counter)
+        : current.value === target;
+      if (isMatch) {
         return counter;
       } else {
         current = current.nextNode;
@@ -190,7 +186,15 @@ export class LinkedList {
     let current = this._head;
     let result = "";
     while (current) {
-      result += `( ${current.value} ) -> `;
+      if (typeof current.value === "object" && current.value !== null) {
+        result += "( ";
+        result += Object.entries(current.value)
+          .map(([key, value]) => `${key}: ${value}`)
+          .join(", ");
+        result += " )  -> ";
+      } else {
+        result += `( ${current.value} ) -> `;
+      }
       current = current.nextNode;
     }
     result += "null";
@@ -247,6 +251,23 @@ export class LinkedList {
     }
   }
 
+  replaceAt(index, value) {
+    if (index >= this._size || index < 0) {
+      throw new RangeError(
+        `The index is too big (last valid index is <list-size - 1>: ${this._size - 1}) or the index is negative.`,
+      );
+    }
+
+    let targetNode = this._head;
+    let counter = 0;
+    while (counter < index) {
+      targetNode = targetNode.nextNode;
+      counter++;
+    }
+
+    targetNode.value = value;
+  }
+
   removeAt(index) {
     if (index >= this._size || index < 0) {
       throw new RangeError(
@@ -278,7 +299,7 @@ export class LinkedList {
     const nodeAfter = nodeBefore.nextNode.nextNode;
 
     // Store the value for the node to be deleted
-    const value = nodeBefore.nextNode;
+    const value = nodeBefore.nextNode.value;
 
     // Unlink the node to be deleted by linking
     // nodeBefore to nodeAfter
